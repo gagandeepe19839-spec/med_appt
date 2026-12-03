@@ -1,114 +1,31 @@
-# StayHealthy – Healthcare Appointment Booking System
+# StayHealthy
 
-## Project Overview
-StayHealthy is a full-stack healthcare appointment booking web application designed to connect patients with doctors. It allows users to register, log in, search for doctors, book appointments, manage their profiles, and submit reviews.
-
-The platform provides a simple and user-friendly interface to make healthcare services more accessible and convenient.
+StayHealthy is a healthcare web application that helps users register and log in, search for doctors, book and cancel appointments, submit reviews, manage profile details, and view health/prescription reports.
 
 ## Features
-- User Registration and Login
-- Role-based authentication for Patients and Doctors
-- Responsive Navigation Bar
-- Doctor Search Functionality
-- Appointment Booking
-- Appointment Cancellation
-- Patient Profile Management
-- Doctor Profile Cards
-- Patient Reviews and Ratings
-- Notifications
-- Patient Report and Prescription Details
 
-## Technologies Used
-
-### Frontend
-- React.js
-- JavaScript
-- HTML5
-- CSS3
-- Bootstrap
-
-### Backend
-- Node.js
-- Express.js
-- REST API
-
-### Database
-- MongoDB
-
-### Development Tools
-- Visual Studio Code
-- Git and GitHub
-- npm
-- Postman
+- **User Authentication:** Register new accounts and log in securely (`Sign_Up.jsx`, `Login.jsx`, and `Navbar.jsx` session/logout handling).
+- **Doctor Search & Appointments:** Search for doctors (`FindDoctorSearch.jsx`), book appointments (`AppointmentForm.jsx` and `AppointmentFormIC.jsx`), and cancel appointments (`DoctorCard.jsx`).
+- **Reviews & Notifications:** Submit feedback (`GiveReviews.jsx`) and view application-wide notifications (`App.jsx`).
+- **Profile & Reports:** View and edit user profile details (`ProfileCard.jsx`) and access patient report documents (`patient_report.pdf`).
 
 ## Project Structure
 
-```text
-StayHealthy/
-├── public/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   ├── App.jsx
-│   └── index.js
-├── package.json
-└── README.md
-```
+- `index.html` — Entry HTML page with SEO metadata
+- `src/App.jsx` — Root component with global notification integration
+- `src/components/Navbar.jsx` — Navigation bar and logout logic
+- `src/components/Sign_Up.jsx` — User registration form and API call
+- `src/components/Login.jsx` — User login form and authentication API call
+- `src/components/FindDoctorSearch.jsx` — Doctor search functionality
+- `src/components/AppointmentForm.jsx` — Appointment booking form (Name, Phone Number, Date, Time)
+- `src/components/AppointmentFormIC.jsx` — Instant consultation form (Name, Phone Number)
+- `src/components/DoctorCard.jsx` — Doctor details and appointment cancellation
+- `src/components/GiveReviews.jsx` — Review form and post-submission state handling
+- `src/components/ProfileCard.jsx` — Profile card display and edit form
 
-*Note: Update this structure if your actual project uses different folders.*
-
-## Installation and Setup
+## Setup Instructions
 
 ### 1. Clone the Repository
-
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
-
-### 2. Navigate to the Project Directory
-
-```bash
+git clone [https://github.com/gagandeepe19839-spec/StayHealthy.git](https://github.com/gagandeepe19839-spec/StayHealthy.git)
 cd StayHealthy
-```
-
-### 3. Install Dependencies
-
-```bash
-npm install
-```
-
-### 4. Start the Application
-
-```bash
-npm start
-```
-
-If your project uses Vite, run:
-
-```bash
-npm run dev
-```
-
-### 5. Build for Production
-
-```bash
-npm run build
-```
-
-## Environment Variables
-
-Configure the required environment variables in a `.env` file according to your backend and database configuration.
-
-Do not upload passwords, database credentials, or secret API keys to GitHub.
-
-## Application Purpose
-
-StayHealthy aims to simplify healthcare appointment management by providing an online platform where patients can find doctors, schedule appointments, and manage their healthcare interactions.
-
-## Author
-
-**Developed as part of the Full Stack Development Capstone Project.**
-
-## License
-
-This project is developed for educational purposes.
