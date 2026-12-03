@@ -1,89 +1,98 @@
-
 import React, { useState } from "react";
 
 function ProfileCard() {
   const [profile, setProfile] = useState({
-    name: "Gagan Kaur",
-    email: "gagan@example.com",
-    phone: "9876543210",
-    role: "Patient"
+    name: sessionStorage.getItem("name") || "Test Patient",
+    phone: sessionStorage.getItem("phone") || "9876543210",
+    email: sessionStorage.getItem("email") || "testpatient123@example.com",
   });
-
-  const [editing, setEditing] = useState(false);
   const [formData, setFormData] = useState(profile);
+  const [isEditing, setIsEditing] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+
+  const handleEditClick = () => {
+    setFormData(profile);
+    setStatusMessage("");
+    setIsEditing(true);
+  };
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSave = (e) => {
     e.preventDefault();
     setProfile(formData);
-    setEditing(false);
+    sessionStorage.setItem("name", formData.name);
+    sessionStorage.setItem("phone", formData.phone);
+    sessionStorage.setItem("email", formData.email);
+    setIsEditing(false);
+    setStatusMessage("Profile updated successfully.");
   };
 
   return (
     <div className="profile-card">
-      <h2>My Profile</h2>
+      <h2>User Profile</h2>
 
-      {!editing ? (
-        <div>
-          <p><strong>Name:</strong> {profile.name}</p>
-          <p><strong>Email:</strong> {profile.email}</p>
-          <p><strong>Phone:</strong> {profile.phone}</p>
-          <p><strong>Role:</strong> {profile.role}</p>
-
-          <button onClick={() => {
-            setFormData(profile);
-            setEditing(true);
-          }}>
+      {!isEditing ? (
+        <div className="profile-details">
+          <p>
+            <strong>Name:</strong> {profile.name}
+          </p>
+          <p>
+            <strong>Phone:</strong> {profile.phone}
+          </p>
+          <p>
+            <strong>Email:</strong> {profile.email}
+          </p>
+          <button type="button" onClick={handleEditClick}>
             Edit Profile
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSave}>
-          <label>Name</label>
-          <input
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-          />
+        <form onSubmit={handleSave} className="profile-edit-form">
+          <label>
+            Name:
+            <input
+              type="text"
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              required
+            />
+          </label>
 
-          <label>Email</label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
+          <label>
+            Phone:
+            <input
+              type="tel"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              required
+            />
+          </label>
 
-          <label>Phone</label>
-          <input
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange}
-            required
-          />
+          <label>
+            Email:
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
+          </label>
 
-          <label>Role</label>
-          <input
-            name="role"
-            value={formData.role}
-            onChange={handleChange}
-            required
-          />
-
-          <button type="submit">Save Changes</button>
-          <button type="button" onClick={() => setEditing(false)}>
+          <button type="submit">Save</button>
+          <button type="button" onClick={() => setIsEditing(false)}>
             Cancel
           </button>
         </form>
       )}
+
+      {statusMessage && <p>{statusMessage}</p>}
     </div>
   );
 }
