@@ -1,77 +1,75 @@
-
 import React, { useState } from "react";
 
-function FindDoctorSearch({ onDoctorSelect }) {
-  const [search, setSearch] = useState("");
-  const [doctors, setDoctors] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+const SPECIALTIES = [
+  "Dentist",
+  "Gynecologist/Obstetrician",
+  "General Physician/Internal Medicine",
+  "Dermatologist",
+  "Ear-Nose-Throat (ENT) Specialist",
+  "Homeopath",
+  "Ayurveda",
+];
 
-  const searchDoctors = async (e) => {
-    e.preventDefault();
+function FindDoctorSearch({ doctors = [], onSelectDoctor }) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
 
-    if (!search.trim()) {
-      setError("Please enter a doctor name or specialization.");
-      setDoctors([]);
-      return;
-    }
+  const filteredSpecialties = SPECIALTIES.filter((item) =>
+    item.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
-    setLoading(true);
-    setError("");
+  const filteredDoctors = doctors.filter((doc) => {
+    const query = searchQuery.toLowerCase();
+    return (
+      doc.name?.toLowerCase().includes(query) ||
+      doc.speciality?.toLowerCase().includes(query)
+    );
+  });
 
-    try {
-      const response = await fetch(
-        `http://localhost:5000/api/doctors/search?query=${encodeURIComponent(search)}`
-      );
-
-      if (!response.ok) {
-        throw new Error("Unable to search doctors");
-      }
-
-      const data = await response.json();
-      setDoctors(Array.isArray(data) ? data : data.doctors || []);
-
-      if (!data.length && !data.doctors?.length) {
-        setError("No doctors found.");
-      }
-    } catch (err) {
-      setError(err.message);
-      setDoctors([]);
-    } finally {
-      setLoading(false);
-    }
+  const handleSelectSpecialty = (specialty) => {
+    setSearchQuery(specialty);
+    setShowDropdown(false);
   };
 
   return (
-    <div className="doctor-search">
-      <h2>Find a Doctor</h2>
+    <div className="find-doctor-search">
+      <input
+        type="text"
+        placeholder="Search doctors by specialty or name"
+        value={searchQuery}
+        onFocus={() => setShowDropdown(true)}
+        onChange={(e) => {
+          setSearchQuery(e.target.value);
+          setShowDropdown(true);
+        }}
+      />
 
-      <form onSubmit={searchDoctors}>
-        <input
-          type="text"
-          placeholder="Search by doctor name or specialization"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+      {showDropdown && (
+        <ul className="specialty-dropdown">
+          {filteredSpecialties.map((specialty) => (
+            <li key={specialty} onClick={() => handleSelectSpecialty(specialty)}>
+              {specialty}
+            </li>
+          ))}
+        </ul>
+      )}
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Searching..." : "Search"}
-        </button>
-      </form>
-
-      {error && <p>{error}</p>}
-
-      <div className="doctor-results">
-        {doctors.map((doctor) => (
-          <div key={doctor._id || doctor.id} className="doctor-card">
-            <h3>{doctor.name}</h3>
-            <p>{doctor.specialization}</p>
-            <button onClick={() => onDoctorSelect?.(doctor)}>
-              Select Doctor
-            </button>
-          </div>
-        ))}
-      </div>
+      {filteredDoctors.length > 0 && (
+        <div className="doctor-results">
+          {filteredDoctors.map((doc) => (
+            <div key={doc.id || doc.name} className="doctor-result-item">
+              <span>
+                {doc.name} — {doc.speciality}
+              </span>
+              {onSelectDoctor && (
+                <button type="button" onClick={() => onSelectDoctor(doc)}>
+                  Book Appointment
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
