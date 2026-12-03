@@ -1,37 +1,35 @@
-
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 function Navbar() {
   const navigate = useNavigate();
+  const authToken = sessionStorage.getItem("auth-token");
+  const userEmail = sessionStorage.getItem("email");
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    sessionStorage.removeItem("auth-token");
+    sessionStorage.removeItem("email");
     navigate("/login");
+    window.location.reload();
   };
 
-  const isLoggedIn = Boolean(localStorage.getItem("token"));
-
   return (
-    <nav className="navbar">
-      <Link to="/" className="logo">
-        StayHealthy
-      </Link>
-
-      <div className="nav-links">
-        <Link to="/">Home</Link>
-        <Link to="/appointments">Appointments</Link>
-
-        {isLoggedIn ? (
-          <button onClick={handleLogout}>Logout</button>
-        ) : (
-          <>
-            <Link to="/login">Login</Link>
-            <Link to="/signup">Sign Up</Link>
-          </>
-        )}
-      </div>
+    <nav>
+      <Link to="/">Home</Link>
+      <Link to="/appointments">Appointments</Link>
+      {authToken ? (
+        <>
+          {userEmail && <span>{userEmail}</span>}
+          <button type="button" onClick={handleLogout}>
+            Logout
+          </button>
+        </>
+      ) : (
+        <>
+          <Link to="/signup">Sign Up</Link>
+          <Link to="/login">Login</Link>
+        </>
+      )}
     </nav>
   );
 }
