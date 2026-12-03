@@ -1,46 +1,25 @@
-
-import React, { useState } from "react";
+import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-
-import Navbar from "./components/Navbar";
-import Notification from "./components/Notification";
-
-import Home from "./pages/Home";
-import Login from "./components/Login";
-import SignUp from "./components/Sign_Up";
+import Navbar from "./Components/Navbar/Navbar";
+import Notification from "./Components/Notification/Notification";
+import Sign_Up from "./Components/Sign_Up/Sign_Up";
+import Login from "./Components/Login/Login";
+import FindDoctorSearch from "./Components/FindDoctorSearch/FindDoctorSearch";
 
 function App() {
-  const [notification, setNotification] = useState({
-    message: "",
-    type: "success"
-  });
-
-  const showNotification = (message, type = "success") => {
-    setNotification({ message, type });
-  };
-
-  const closeNotification = () => {
-    setNotification({ message: "", type: "success" });
-  };
-
   return (
-    <BrowserRouter>
-      <Navbar />
-
-      <Notification
-        message={notification.message}
-        type={notification.type}
-        onClose={closeNotification}
-      />
-
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<SignUp />} />
-      </Routes>
-    </BrowserRouter>
+    <div className="App">
+      <BrowserRouter>
+        <Navbar />
+        <Notification />
+        <Routes>
+          <Route path="/signup" element={<Sign_Up />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/appointments" element={<FindDoctorSearch />} />
+        </Routes>
+      </BrowserRouter>
+    </div>
   );
 }
 
 export default App;
-
