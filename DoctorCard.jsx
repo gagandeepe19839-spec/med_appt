@@ -1,55 +1,92 @@
+
 import React, { useState } from "react";
 
-function DoctorCard({
-  name = "Dr. Sarah Johnson",
-  speciality = "General Physician/Internal Medicine",
-  experience = 8,
-  ratings = "4.8",
-  onCancelAppointment,
-}) {
-  const [appointment, setAppointment] = useState({
-    patientName: "Test Patient",
-    phone: "9876543210",
-    date: "2026-12-10",
-    time: "10:30 AM",
+const DoctorCard = ({ doctor }) => {
+  const [appointment, setAppointment] = useState(() => {
+    const savedAppointments = JSON.parse(
+      localStorage.getItem("appointments") || "[]"
+    );
+
+    return savedAppointments.find(
+      (item) =>
+        item.doctorId === (doctor._id || doctor.id)
+    ) || null;
   });
 
+  const [cancelled, setCancelled] = useState(false);
+
+  // Cancel appointment and update localStorage
   const handleCancelAppointment = () => {
+    const savedAppointments = JSON.parse(
+      localStorage.getItem("appointments") || "[]"
+    );
+
+    const updatedAppointments = savedAppointments.filter(
+      (item) =>
+        item.doctorId !== (doctor._id || doctor.id)
+    );
+
+    // Save updated appointments in localStorage
+    localStorage.setItem(
+      "appointments",
+      JSON.stringify(updatedAppointments)
+    );
+
     setAppointment(null);
-    sessionStorage.removeItem(`appointment_${name}`);
-    if (onCancelAppointment) {
-      onCancelAppointment(name);
-    }
+    setCancelled(true);
+
+    alert("Appointment cancelled successfully.");
   };
 
   return (
     <div className="doctor-card">
-      <h3>{name}</h3>
-      <p>
-        <strong>Speciality:</strong> {speciality}
-      </p>
-      <p>
-        <strong>Experience:</strong> {experience} years
-      </p>
-      <p>
-        <strong>Ratings:</strong> {ratings}
-      </p>
+      <div className="doctor-details">
+        <h3>{doctor.name || doctor.fullName}</h3>
 
-      {appointment ? (
-        <div className="booked-appointment">
+        <p>
+          <strong>Specialty:</strong>{" "}
+          {doctor.specialty || doctor.specialization}
+        </p>
+
+        <p>
+          <strong>Experience:</strong>{" "}
+          {doctor.experience || "Not specified"}
+        </p>
+
+        <p>
+          <strong>Hospital:</strong>{" "}
+          {doctor.hospital || "Not specified"}
+        </p>
+      </div>
+
+      {appointment && !cancelled ? (
+        <div className="appointment-details">
+          <h4>Appointment Details</h4>
+
           <p>
-            <strong>Booked for:</strong> {appointment.patientName} ({appointment.date} at{" "}
-            {appointment.time})
+            Date: {appointment.date || "Not specified"}
           </p>
-          <button type="button" onClick={handleCancelAppointment}>
+
+          <p>
+            Time: {appointment.time || "Not specified"}
+          </p>
+
+          <button
+            type="button"
+            onClick={handleCancelAppointment}
+          >
             Cancel Appointment
           </button>
         </div>
       ) : (
-        <p>No active appointment booked with {name}.</p>
+        <p>
+          {cancelled
+            ? "Appointment Cancelled"
+            : "No Appointment Booked"}
+        </p>
       )}
     </div>
   );
-}
+};
 
 export default DoctorCard;
