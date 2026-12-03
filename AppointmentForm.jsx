@@ -1,35 +1,39 @@
-
 import React, { useState } from "react";
 
-function AppointmentForm() {
+function AppointmentForm({ doctorName = "", onBookAppointment }) {
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
     date: "",
-    time: ""
+    time: "",
   });
+  const [booked, setBooked] = useState(false);
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const appointmentDetails = {
+      ...formData,
+      doctorName,
+    };
 
-    alert("Appointment booked successfully!");
+    if (onBookAppointment) {
+      onBookAppointment(appointmentDetails);
+    }
 
-    console.log("Appointment Details:", formData);
+    setBooked(true);
   };
 
   return (
-    <div className="appointment-form">
-      <h2>Book an Appointment</h2>
+    <form onSubmit={handleSubmit} className="appointment-form">
+      {doctorName && <h3>Book Appointment with {doctorName}</h3>}
 
-      <form onSubmit={handleSubmit}>
-        <label>Name</label>
+      <label>
+        Name:
         <input
           type="text"
           name="name"
@@ -38,18 +42,22 @@ function AppointmentForm() {
           onChange={handleChange}
           required
         />
+      </label>
 
-        <label>Phone Number</label>
+      <label>
+        Phone Number:
         <input
           type="tel"
           name="phone"
-          placeholder="Enter phone number"
+          placeholder="Enter your phone number"
           value={formData.phone}
           onChange={handleChange}
           required
         />
+      </label>
 
-        <label>Date</label>
+      <label>
+        Date:
         <input
           type="date"
           name="date"
@@ -57,8 +65,10 @@ function AppointmentForm() {
           onChange={handleChange}
           required
         />
+      </label>
 
-        <label>Time</label>
+      <label>
+        Time:
         <input
           type="time"
           name="time"
@@ -66,10 +76,17 @@ function AppointmentForm() {
           onChange={handleChange}
           required
         />
+      </label>
 
-        <button type="submit">Book Appointment</button>
-      </form>
-    </div>
+      <button type="submit">Book Appointment</button>
+
+      {booked && (
+        <p>
+          Appointment booked for {formData.name} on {formData.date} at{" "}
+          {formData.time}.
+        </p>
+      )}
+    </form>
   );
 }
 
