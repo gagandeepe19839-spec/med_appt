@@ -1,64 +1,52 @@
-
 import React, { useState } from "react";
 
-function DoctorCard({ doctor, appointmentId, onCancel }) {
-  const [cancelled, setCancelled] = useState(false);
-  const [loading, setLoading] = useState(false);
+function DoctorCard({
+  name = "Dr. Sarah Johnson",
+  speciality = "General Physician/Internal Medicine",
+  experience = 8,
+  ratings = "4.8",
+  onCancelAppointment,
+}) {
+  const [appointment, setAppointment] = useState({
+    patientName: "Test Patient",
+    phone: "9876543210",
+    date: "2026-12-10",
+    time: "10:30 AM",
+  });
 
-  const handleCancelAppointment = async () => {
-    const confirmCancel = window.confirm(
-      "Are you sure you want to cancel this appointment?"
-    );
-
-    if (!confirmCancel) return;
-
-    try {
-      setLoading(true);
-
-      const response = await fetch(
-        `http://localhost:5000/api/appointments/${appointmentId}/cancel`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("token")}`
-          }
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Unable to cancel appointment");
-      }
-
-      setCancelled(true);
-
-      if (onCancel) {
-        onCancel(appointmentId);
-      }
-
-      alert("Appointment cancelled successfully!");
-    } catch (error) {
-      alert(error.message);
-    } finally {
-      setLoading(false);
+  const handleCancelAppointment = () => {
+    setAppointment(null);
+    sessionStorage.removeItem(`appointment_${name}`);
+    if (onCancelAppointment) {
+      onCancelAppointment(name);
     }
   };
 
   return (
     <div className="doctor-card">
-      <h3>{doctor?.name || "Dr. John Smith"}</h3>
-      <p>Specialization: {doctor?.specialization || "General Physician"}</p>
-      <p>Experience: {doctor?.experience || "5 years"}</p>
+      <h3>{name}</h3>
+      <p>
+        <strong>Speciality:</strong> {speciality}
+      </p>
+      <p>
+        <strong>Experience:</strong> {experience} years
+      </p>
+      <p>
+        <strong>Ratings:</strong> {ratings}
+      </p>
 
-      {cancelled ? (
-        <p>Appointment Cancelled</p>
+      {appointment ? (
+        <div className="booked-appointment">
+          <p>
+            <strong>Booked for:</strong> {appointment.patientName} ({appointment.date} at{" "}
+            {appointment.time})
+          </p>
+          <button type="button" onClick={handleCancelAppointment}>
+            Cancel Appointment
+          </button>
+        </div>
       ) : (
-        <button
-          onClick={handleCancelAppointment}
-          disabled={loading}
-        >
-          {loading ? "Cancelling..." : "Cancel Appointment"}
-        </button>
+        <p>No active appointment booked with {name}.</p>
       )}
     </div>
   );
